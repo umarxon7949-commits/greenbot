@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GREEN TASHKENT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0a0e17; --bg2:#0f1524; --card:#131a2b; --card2:#182039; --line:#20293f;
+    --blue:#3b6cff; --blue2:#2d58e0; --green:#2ec27e; --green-bg:rgba(46,194,126,.14);
+    --red:#f1577a; --red-bg:rgba(241,87,122,.12); --amber:#f5b53d;
+    --txt:#eef2fb; --muted:#8a96b2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI","SF Pro Display",system-ui,-apple-system,sans-serif;
+    padding-bottom:84px;line-height:1.4;
+  }
+  header{
+    padding:18px 16px 14px;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg,#4a7bff,#2d58e0);
+    display:grid;place-items:center;font-size:22px;
+    box-shadow:0 8px 22px rgba(59,108,255,.35);
+  }
+  .brand h1{font-size:19px;letter-spacing:.3px;font-weight:700}
+  .brand .sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
+  .brand .dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .refresh{margin-left:auto;width:40px;height:40px;border-radius:12px;flex:none;
+    background:var(--card);border:1px solid var(--line);color:var(--muted);
+    display:grid;place-items:center;font-size:18px;transition:.2s}
+  .refresh:active{transform:scale(.9)}
+  .refresh.spin{color:var(--blue)}
+  .refresh.spin span{display:inline-block;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toprow{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 2px}
+  .period-pick{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700}
+  .period-pick .chev{font-size:13px;color:var(--muted)}
+  .updated{font-size:11px;color:var(--muted);padding:2px 16px 0}
+  .seg{display:flex;gap:9px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .mbtn{
+    flex:none;padding:10px 18px;border-radius:30px;font-size:14px;font-weight:600;
+    background:var(--card);border:1px solid var(--line);color:var(--muted);
+    transition:.18s;white-space:nowrap;
+  }
+  .mbtn.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 16px rgba(59,108,255,.3)}
+  .content{padding:10px 16px}
+  .bigcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 20px;margin-bottom:14px}
+  .bigcard .hrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bigcard .ttl{font-size:14px;color:var(--muted);flex:none}
+  .bigcard .total{font-size:23px;font-weight:700;color:var(--green);text-align:right;white-space:nowrap}
+  .bigcard .total.red{color:var(--red)}
+  .bigcard .total .cur{font-size:12px;color:var(--muted);font-weight:500}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .stat{background:var(--card2);border-radius:18px;padding:16px 15px}
+  .stat .top{display:flex;align-items:center;gap:9px}
+  .stat .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex:none}
+  .stat .ico.up{background:var(--green-bg);color:var(--green)}
+  .stat .ico.dn{background:var(--red-bg);color:var(--red)}
+  .stat .nm{font-size:14px;font-weight:600}
+  .stat .val{font-size:19px;font-weight:700;margin-top:12px;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .val.g{color:var(--green)} .stat .val.r{color:var(--red)} .stat .val.a{color:var(--amber)} .stat .val.b{color:#5fa0ff}
+  .stat .meta{font-size:12px;color:var(--muted);margin-top:4px}
+  /* pct badge + trend bar */
+  .pctbar{display:flex;align-items:center;gap:12px;margin-top:16px}
+  .pctbadge{padding:7px 14px;border-radius:20px;font-size:14px;font-weight:700;flex:none;display:flex;align-items:center;gap:5px}
+  .pctbadge.pos{background:var(--green-bg);color:var(--green)}
+  .pctbadge.neg{background:var(--red-bg);color:var(--red)}
+  .pctbadge.flat{background:rgba(138,150,178,.14);color:var(--muted)}
+  .pcttrack{flex:1;height:14px;border-radius:9px;overflow:hidden;
+    background-image:repeating-linear-gradient(45deg,rgba(138,150,178,.14) 0 7px,transparent 7px 14px);background-color:rgba(138,150,178,.06)}
+  .pctfill{height:100%;border-radius:9px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .pctfill.pos{background:linear-gradient(90deg,#1f7a4d,var(--green))}
+  .pctfill.neg{background:linear-gradient(90deg,#8a2f45,var(--red))}
+  .pcthint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 18px;margin-bottom:14px}
+  .card h2{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.3px;margin-bottom:14px}
+  .lico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:15px;flex:none;color:var(--muted)}
+  .lmid{flex:1;min-width:0}
+  .lname{font-size:14.5px;font-weight:600}
+  .lsub{font-size:12px;color:var(--muted);margin-top:2px}
+  .lval{text-align:right;font-size:15px;font-weight:700;white-space:nowrap}
+  .lval.g{color:var(--green)} .lval.r{color:var(--red)} .lval.a{color:var(--amber)} .lval.n{color:var(--txt)}
+  .lval .u{font-size:11px;color:var(--muted);font-weight:500}
+  .minibar{height:6px;border-radius:5px;background:#0c1322;overflow:hidden;margin-top:8px}
+  .minibar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue2),var(--blue));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .minibar>i.a{background:linear-gradient(90deg,#8a5a10,var(--amber))}
+  .donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+  .legend{display:flex;flex-direction:column;gap:9px;font-size:13px}
+  .legend .it{display:flex;align-items:center;gap:9px}
+  .dot{width:11px;height:11px;border-radius:4px;flex:none}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;
+    background:rgba(15,21,36,.97);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:none;border:none;color:var(--muted);padding:9px 0;
+    font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s}
+  nav button .ic{font-size:19px}
+  nav button.on{color:var(--blue)}
+  nav button.on .ic{transform:translateY(-1px)}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .hint{font-size:12px;color:var(--muted);text-align:center;padding:10px 4px 2px}
+  .empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:14px}
+  /* skeleton */
+  .sk{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden;position:relative}
+  .sk.big{height:180px} .sk.mid{height:220px}
+  .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);animation:sh 1.3s infinite}
+  @keyframes sh{100%{transform:translateX(100%)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">🏗</div>
+    <div>
+      <h1>GREEN TASHKENT</h1>
+      <div class="sub"><span class="dot-live"></span>Панель учёта строительства</div>
+    </div>
+    <button class="refresh" id="refreshBtn" title="Обновить"><span>⟳</span></button>
+  </div>
+</header>
+
+<div class="toprow">
+  <div class="period-pick" id="periodLabel">Весь период <span class="chev">▾</span></div>
+</div>
+<div class="updated" id="updated"></div>
+
+<div class="seg" id="seg"></div>
+<div class="content" id="content"></div>
+
+<nav>
+  <button data-tab="summary" class="on"><span class="ic">📊</span>Сводка</button>
+  <button data-tab="intake"><span class="ic">🏗</span>Приход</button>
+  <button data-tab="concrete"><span class="ic">🧱</span>Бетон</button>
+  <button data-tab="stock"><span class="ic">📦</span>Остаток</button>
+</nav>
+
+<script>
+let DATA = {months:[],sums:{},usd:{},intake:{},stock:[]};
+try{ Telegram.WebApp.ready(); Telegram.WebApp.expand();
+     try{Telegram.WebApp.setHeaderColor("#0a0e17");}catch(e){} }catch(e){}
+function haptic(t){try{Telegram.WebApp.HapticFeedback.impactOccurred(t||"light");}catch(e){}}
+
+const PAL=["#3b6cff","#2ec27e","#f5b53d","#c08aff","#46d6c4","#ff8a5f","#ff6b9d","#5fa0ff","#b6d94c"];
+let tab="summary", mi=-1;
+
+const ruM={"01":"Январь","02":"Февраль","03":"Март","04":"Апрель","05":"Май","06":"Июнь",
+  "07":"Июль","08":"Август","09":"Сентябрь","10":"Октябрь","11":"Ноябрь","12":"Декабрь"};
+
+function fmt(n){ if(n==null) return "—";
+  n=Math.round(n*100)/100;
+  let s=(n%1===0?n.toString():n.toFixed(2));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+
+function setPeriod(txt){ document.getElementById("periodLabel").innerHTML = txt+' <span class="chev">▾</span>'; }
+
+// бейдж % изменения: prev->cur. higherIsGood=true для прихода, false для расходов
+function pctBadge(cur, prev, higherIsGood){
+  if(prev==null || prev===0) return "";
+  const diff=(cur-prev)/prev*100;
+  const up=diff>=0;
+  const good = higherIsGood ? up : !up;
+  const cls = Math.abs(diff)<0.05 ? "flat" : (good?"pos":"neg");
+  const fillcls = good?"pos":"neg";
+  const arrow = Math.abs(diff)<0.05 ? "→" : (up?"▲":"▼");
+  const sign = up?"+":"−";
+  const w = Math.min(100, Math.abs(diff));
+  const label = higherIsGood ? "к прошлому месяцу" : "к прошлому месяцу расходов";
+  return `<div class="pctbar">
+    <div class="pctbadge ${cls}">${arrow} ${sign}${Math.abs(diff).toFixed(1)}%</div>
+    <div class="pcttrack"><div class="pctfill ${fillcls}" data-w="${w}"></div></div>
+  </div>
+  <div class="pcthint">${sign}${fmt(Math.abs(cur-prev))} ${label}</div>`;
+}
+
+function activeMonths(){
+  const out=[]; DATA.months.forEach((m,i)=>{
+    let t=0; for(const c in DATA.sums){ const v=DATA.sums[c][i]; if(v) t+=v; }
+    if(t) out.push(i);
+  }); return out;
+}
+function monthTotal(i){ let t=0; for(const c in DATA.sums){const v=DATA.sums[c][i]; if(v)t+=v;} return t; }
+function monthsForIntake(){ return Object.keys(DATA.intake); }
+function intakeTotal(k){ const b=DATA.intake[k]||{}; return Object.values(b).reduce((s,v)=>s+v,0); }
+
+function seg(items,cur,onPick){
+  const el=document.getElementById("seg"); el.innerHTML="";
+  items.forEach(it=>{
+    const b=document.createElement("button");
+    b.className="mbtn"+(it.key===cur?" on":""); b.textContent=it.label;
+    b.onclick=()=>{haptic();onPick(it.key);}; el.appendChild(b);
+  });
+}
+
+function donut(parts){
+  const tot=parts.reduce((s,p)=>s+p.val,0)||1, R=52,C=2*Math.PI*R; let off=0;
+  let circles=parts.map(p=>{
+    const len=p.val/tot*C, c=`<circle cx="65" cy="65" r="${R}" fill="none"
+      stroke="${p.color}" stroke-width="22"
+      stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"
+      transform="rotate(-90 65 65)"/>`; off+=len; return c;
+  }).join("");
+  const leg=parts.map(p=>`<div class="it"><span class="dot" style="background:${p.color}"></span>
+     ${p.label} · ${(p.val/tot*100).toFixed(1)}%</div>`).join("");
+  return `<div class="donut-wrap"><svg width="130" height="130" viewBox="0 0 130 130">
+    ${circles}<text x="65" y="61" text-anchor="middle" fill="#8a96b2" font-size="10">ИТОГО</text>
+    <text x="65" y="77" text-anchor="middle" fill="#eef2fb" font-size="13"
+    font-weight="bold">${parts.length} кат.</text></svg>
+    <div class="legend">${leg}</div></div>`;
+}
+
+function animBars(C){
+  requestAnimationFrame(()=>{
+    C.querySelectorAll(".minibar>i").forEach(b=>b.style.width=b.style.width);
+    C.querySelectorAll(".pctfill").forEach(b=>b.style.width=(b.dataset.w||0)+"%");
+  });
+}
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  const C=document.getElementById("content");
+  if(tab==="summary") renderSummary(C);
+  if(tab==="intake")  renderIntake(C);
+  if(tab==="concrete") renderConcrete(C);
+  if(tab==="stock")   renderStock(C);
+}
+
+function renderSummary(C){
+  const idx=mi;
+  const am=activeMonths();
+  seg([{key:-1,label:"Весь период"},...am.map(i=>({key:i,label:DATA.months[i].replace(/^\d+г\./,"")}))],
+      idx, k=>{ mi=k; render(); });
+  const all=idx===-1;
+  const title=all?"Весь период":DATA.months[idx].replace(/^\d+г\./,"");
+  setPeriod(title);
+  const cats=Object.keys(DATA.sums);
+  const rows=cats.map((c,j)=>{
+    let s=0,d=0;
+    if(all){ DATA.sums[c].forEach(v=>v&&(s+=v)); (DATA.usd[c]||[]).forEach(v=>v&&(d+=v)); }
+    else { s=DATA.sums[c][idx]||0; d=(DATA.usd[c]||[])[idx]||0; }
+    return {c,s,d,color:PAL[j%PAL.length]};
+  }).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);
+  const tS=rows.reduce((x,r)=>x+r.s,0), tD=rows.reduce((x,r)=>x+r.d,0), mx=rows[0]?.s||1;
+
+  // % к прошлому активному месяцу
+  let badge="";
+  if(!all){
+    const pos=am.indexOf(idx);
+    if(pos>0) badge=pctBadge(monthTotal(idx), monthTotal(am[pos-1]), false);
+  }
+
+  let h=`<div class="fade">
+    <div class="bigcard">
+      <div class="hrow"><div class="ttl">Итого расходов:</div>
+      <div class="total red">−${fmt(tS)} <span class="cur">сум</span></div></div>
+      <div class="pair">
+        <div class="stat">
+          <div class="top"><div class="ico dn">↘</div><div class="nm">В сумах</div></div>
+          <div class="val r">${fmt(tS)}</div>
+          <div class="meta">${rows.length} категорий</div>
+        </div>
+        <div class="stat">
+          <div class="top"><div class="ico up">$</div><div class="nm">В долларах</div></div>
+          <div class="val g">$${fmt(tD)}</div>
+          <div class="meta">эквивалент USD</div>
+        </div>
+      </div>
+      ${badge}
+    </div>
+    <div class="card"><h2>СТРУКТУРА РАСХОДОВ · ${title}</h2>
+      ${rows.length?donut(rows.map(r=>({label:r.c,val:r.s,color:r.color}))):'<div class="empty">Нет данных</div>'}</div>
+    <div class="card"><h2>ПО КАТЕГОРИЯМ</h2>`;
+  rows.forEach(r=>{ h+=`<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="lico" style="color:${r.color}">▰</div>
+        <div class="lmid"><div class="lname">${r.c}</div>
+          <div class="lsub">${r.d?"$"+fmt(r.d):"—"} · ${(r.s/tS*100).toFixed(1)}%</div></div>
+        <div class="lval a">${fmt(r.s)} <span class="u">сум</span></div>
+      </div>
+      <div class="minibar"><i style="width:${r.s/mx*100}%"></i></div>
+    </div>`; });
+  h+=`</div></div>`;
+  C.innerHTML=h; animBars(C);
+}
+
+function renderIntake(C){
+  const keys=monthsForIntake();
+  const WHOLE="__all__";
+  if(intakeKey!==WHOLE && !keys.includes(intakeKey)) intakeKey=keys[keys.length-1];
+  const lbl=k=>{if(k===WHOLE)return "Весь период";const[y,m]=k.split("-");return ruM[m]+" "+y;};
+  seg([{key:WHOLE,label:"Весь период"},...keys.map(k=>({key:k,label:lbl(k)}))],intakeKey,k=>{intakeKey=k;render();});
+  setPeriod("Приход · "+lbl(intakeKey));
+
+  const by={};
+  if(intakeKey===WHOLE){ keys.forEach(k=>{const b=DATA.intake[k]||{};
+    for(const d in b){ by[d]=(by[d]||0)+b[d]; }}); }
+  else { Object.assign(by, DATA.intake[intakeKey]||{}); }
+  const rows=Object.entries(by).map(([d,t],j)=>({d,t,color:PAL[j%PAL.length]})).sort((a,b)=>b.t-a.t);
+  const tot=rows.reduce((s,r)=>s+r.t,0), mx=rows[0]?.t||1;
+  const nmOf=d=>d.startsWith("Катанка")?d:(d[0]==="D"?"Ø "+d.slice(1):"Ø "+d);
+
+  // % к прошлому месяцу прихода (только для конкретного месяца)
+  let badge="";
+  if(intakeKey!==WHOLE){
+    const pos=keys.indexOf(intakeKey);
+    if(pos>0) badge=pctBadge(intakeTotal(intakeKey), intakeTotal(keys[pos-1]), true);
+  }
+
+  let h=`<div class="fade">
+    <div class="bigcard">
+      <div class="hrow"><div class="ttl">Приход арматуры:</div>
+      <div class="total">+${fmt(tot)} <span class="cur">т</span></div></div>
+      <div class="pair">
+        <div class="stat">
+          <div class="top"><div class="ico up">↗</div><div class="nm">Всего, тонн</div></div>
+          <div class="val g">${fmt(tot)}</div>
+          <div class="meta">${lbl(intakeKey)}</div>
+        </div>
+        <div class="stat">
+          <div class="top"><div class="ico dn" style="background:rgba(59,108,255,.14);color:#5fa0ff">Ø</div><div class="nm">Диаметров</div></div>
+          <div class="val b">${rows.length}</div>
+          <div class="meta">позиций</div>
+        </div>
+      </div>
+      ${badge}
+    </div>
+    <div class="card"><h2>ПРИХОД ПО ДИАМЕТРАМ · ТОННЫ</h2>`;
+  if(!rows.length) h+=`<div class="empty">Нет данных</div>`;
+  rows.forEach(r=>{ h+=`<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="lico" style="color:${r.color}">⬢</div>
+        <div class="lmid"><div class="lname">${nmOf(r.d)}</div>
+          <div class="lsub">${(r.t/tot*100).toFixed(1)}% от прихода</div></div>
+        <div class="lval g">${fmt(r.t)} <span class="u">т</span></div>
+      </div>
+      <div class="minibar"><i class="a" style="width:${r.t/mx*100}%"></i></div>
+    </div>`;});
+  h+=`</div></div>`;
+  C.innerHTML=h; animBars(C);
+}
+let intakeKey=null;
+
+let concreteKey=null;
+function monthsForConcrete(){ return Object.keys(DATA.concrete||{}); }
+function concreteTotal(k){ const b=DATA.concrete[k]||{}; let q=0; for(const mk in b) q+=b[mk][0]; return q; }
+function renderConcrete(C){
+  const keys=monthsForConcrete();
+  if(!keys.length){ document.getElementById("seg").innerHTML="";
+    setPeriod("Бетон");
+    C.innerHTML='<div class="card"><div class="empty">Нет данных по бетону.</div></div>'; return; }
+  if(!keys.includes(concreteKey) && concreteKey!=="all")
+    concreteKey=keys[keys.length-1];
+  const lbl=k=>{if(k==="all")return "Весь период";const[y,m]=k.split("-");return ruM[m]+" "+y;};
+  seg([{key:"all",label:"Весь период"},...keys.map(k=>({key:k,label:lbl(k)}))],
+      concreteKey, k=>{concreteKey=k;render();});
+  setPeriod("Бетон · "+lbl(concreteKey));
+
+  const marks={}; let totQ=0,totS=0;
+  const src = concreteKey==="all" ? Object.values(DATA.concrete) : [DATA.concrete[concreteKey]||{}];
+  src.forEach(b=>{ for(const mk in b){ const [q,s]=b[mk];
+    marks[mk]=marks[mk]||[0,0]; marks[mk][0]+=q; marks[mk][1]+=s; totQ+=q; totS+=s; } });
+  const rows=Object.entries(marks).map(([mk,[q,s]],j)=>({mk,q,s,color:PAL[j%PAL.length]})).sort((a,b)=>b.q-a.q);
+  const mx=rows[0]?.q||1;
+  const title = lbl(concreteKey);
+
+  let badge="";
+  if(concreteKey!=="all"){
+    const pos=keys.indexOf(concreteKey);
+    if(pos>0) badge=pctBadge(concreteTotal(concreteKey), concreteTotal(keys[pos-1]), true);
+  }
+
+  let h=`<div class="fade">
+    <div class="bigcard">
+      <div class="hrow"><div class="ttl">Залито бетона:</div>
+      <div class="total">+${fmt(totQ)} <span class="cur">м³</span></div></div>
+      <div class="pair">
+        <div class="stat">
+          <div class="top"><div class="ico up">↗</div><div class="nm">Объём, м³</div></div>
+          <div class="val g">${fmt(totQ)}</div>
+          <div class="meta">${rows.length} марок</div>
+        </div>
+        <div class="stat">
+          <div class="top"><div class="ico dn" style="background:rgba(245,181,61,.14);color:var(--amber)">₷</div><div class="nm">Сумма</div></div>
+          <div class="val a">${fmt(totS)}</div>
+          <div class="meta">сум</div>
+        </div>
+      </div>
+      ${badge}
+    </div>
+    <div class="card"><h2>СТРУКТУРА ПО МАРКАМ · ${title}</h2>
+      ${rows.length?donut(rows.map(r=>({label:r.mk,val:r.q,color:r.color}))):'<div class="empty">Нет данных</div>'}</div>
+    <div class="card"><h2>МАРКИ БЕТОНА · М³</h2>`;
+  rows.forEach(r=>{ h+=`<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="lico" style="color:${r.color}">🧱</div>
+      <div class="lmid"><div class="lname">${r.mk}</div>
+        <div class="lsub">${fmt(r.s)} сум</div></div>
+      <div class="lval g">${fmt(r.q)} <span class="u">м³</span></div>
+    </div>
+    <div class="minibar"><i style="width:${r.q/mx*100}%"></i></div>
+  </div>`; });
+  h+=`</div></div>`;
+  C.innerHTML=h; animBars(C);
+}
+
+function renderStock(C){
+  document.getElementById("seg").innerHTML="";
+  setPeriod("Остаток арматуры");
+  const rows=DATA.stock.slice().sort((a,b)=>b.ost-a.ost);
+  const tot=rows.reduce((s,r)=>s+r.ost,0);
+  const allZero=tot===0;
+  const mx=rows[0]?.ost||1;
+  let h=`<div class="fade">
+    <div class="bigcard">
+      <div class="hrow"><div class="ttl">Остаток на складе:</div>
+      <div class="total ${allZero?'red':''}">${fmt(tot)} <span class="cur">т</span></div></div>
+      <div class="pair">
+        <div class="stat">
+          <div class="top"><div class="ico ${allZero?'dn':'up'}">📦</div><div class="nm">Всего, тонн</div></div>
+          <div class="val ${allZero?'r':'g'}">${fmt(tot)}</div>
+          <div class="meta">приход − расход</div>
+        </div>
+        <div class="stat">
+          <div class="top"><div class="ico dn" style="background:rgba(59,108,255,.14);color:#5fa0ff">Ø</div><div class="nm">Диаметров</div></div>
+          <div class="val b">${rows.length}</div>
+          <div class="meta">позиций</div>
+        </div>
+      </div>
+    </div>`;
+  if(allZero) h+=`<div class="hint">Остаток = приход − использовано. Сейчас всё израсходовано (0).</div>`;
+  h+=`<div class="card"><h2>ОСТАТОК ПО ДИАМЕТРАМ</h2>`;
+  rows.forEach(r=>{const nm=r.d==="Катанка"?"Катанка":"Ø "+r.d;
+    h+=`<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="lico">⬢</div>
+        <div class="lmid"><div class="lname">${nm}</div></div>
+        <div class="lval ${r.ost>0?'g':'n'}">${fmt(r.ost)} <span class="u">т</span></div>
+      </div>${r.ost>0?`<div class="minibar"><i style="width:${r.ost/mx*100}%"></i></div>`:""}
+    </div>`;});
+  h+=`</div></div>`;
+  C.innerHTML=h; animBars(C);
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick=()=>{ haptic(); tab=b.dataset.tab; render(); };
+});
+
+function showUpdated(){
+  const el=document.getElementById("updated");
+  el.textContent = DATA.generated_at ? ("Обновлено: "+DATA.generated_at) : "";
+}
+function showSkeleton(){
+  document.getElementById("seg").innerHTML="";
+  document.getElementById("content").innerHTML=
+    '<div class="sk big"></div><div class="sk mid"></div><div class="sk mid"></div>';
+}
+
+async function load(spin){
+  const btn=document.getElementById("refreshBtn");
+  if(spin){ btn.classList.add("spin"); } else { showSkeleton(); }
+  try{
+    let initData = "";
+    try{ initData = Telegram.WebApp.initData || ""; }catch(e){}
+    const r = await fetch("api/data?t="+Date.now(), { headers: { "X-Init-Data": initData } });
+    if(r.status===403){
+      document.getElementById("content").innerHTML =
+        '<div class="card"><div class="empty">⛔ Доступ ограничен. Панель доступна только сотрудникам.</div></div>';
+      document.getElementById("seg").innerHTML="";
+      btn.classList.remove("spin"); return;
+    }
+    DATA = await r.json();
+  }catch(e){
+    document.getElementById("content").innerHTML =
+      '<div class="card"><div class="empty">Не удалось загрузить данные. Нажмите ⟳.</div></div>';
+    btn.classList.remove("spin"); return;
+  }
+  if(spin){ haptic("medium"); try{Telegram.WebApp.HapticFeedback.notificationOccurred("success");}catch(e){} }
+  showUpdated();
+  if(intakeKey===null) intakeKey = "__all__";
+  render();
+  setTimeout(()=>btn.classList.remove("spin"), 500);
+}
+
+document.getElementById("refreshBtn").onclick=()=>load(true);
+load(false);
+</script>
+</body>
+</html>

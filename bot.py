@@ -592,6 +592,14 @@ def build_app_data() -> dict:
             out["rate"] = _num(last[3])
         wb.close()
 
+    # время сборки данных (для строки "обновлено ...")
+    try:
+        from datetime import datetime, timezone, timedelta
+        tz = timezone(timedelta(hours=5))  # Ташкент UTC+5
+        out["generated_at"] = datetime.now(tz).strftime("%d.%m.%Y %H:%M")
+    except Exception:
+        out["generated_at"] = None
+
     return out
 
 
