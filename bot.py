@@ -1105,11 +1105,15 @@ def _check_webapp_user(init_data: str):
 
 
 async def web_index(request):
-    # Файл мини-аппа может называться index.html или miniapp.html.
-    for fname in ("index.html", "miniapp.html"):
+    # Файл мини-аппа. miniapp.html — приоритетный (новый дизайн),
+    # index.html — запасной вариант. no-store, чтобы Telegram не кэшировал.
+    for fname in ("miniapp.html", "index.html"):
         path = os.path.join(_APP_DIR, fname)
         if os.path.exists(path):
-            return web.FileResponse(path)
+            return web.FileResponse(path, headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate",
+                "Pragma": "no-cache",
+            })
     return web.Response(text="Файл мини-аппа не найден", status=404)
 
 
