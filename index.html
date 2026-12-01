@@ -87,9 +87,11 @@
   .lmid{flex:1;min-width:0}
   .lname{font-size:14.5px;font-weight:600}
   .lsub{font-size:12px;color:var(--muted);margin-top:2px}
-  .lval{text-align:right;font-size:15px;font-weight:700;white-space:nowrap}
+  .lval{text-align:right;font-size:17px;font-weight:800;white-space:nowrap}
   .lval.g{color:var(--green)} .lval.r{color:var(--red)} .lval.a{color:var(--amber)} .lval.n{color:var(--txt)}
   .lval .u{font-size:11px;color:var(--muted);font-weight:500}
+  .lval-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+  .bigcard .subsum{text-align:right;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
   .minibar{height:6px;border-radius:5px;background:#0c1322;overflow:hidden;margin-top:8px}
   .minibar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue2),var(--blue));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
   .minibar>i.a{background:linear-gradient(90deg,#8a5a10,var(--amber))}
@@ -261,17 +263,18 @@ function renderSummary(C){
   let h=`<div class="fade">
     <div class="bigcard">
       <div class="hrow"><div class="ttl">Итого расходов:</div>
-      <div class="total red">−${fmt(tS)} <span class="cur">сум</span></div></div>
+      <div class="total g">−$${fmt(tD)}</div></div>
+      <div class="subsum">≈ ${fmt(tS)} сум</div>
       <div class="pair">
-        <div class="stat">
-          <div class="top"><div class="ico dn">↘</div><div class="nm">В сумах</div></div>
-          <div class="val r">${fmt(tS)}</div>
-          <div class="meta">${rows.length} категорий</div>
-        </div>
         <div class="stat">
           <div class="top"><div class="ico up">$</div><div class="nm">В долларах</div></div>
           <div class="val g">$${fmt(tD)}</div>
-          <div class="meta">эквивалент USD</div>
+          <div class="meta">${rows.length} категорий</div>
+        </div>
+        <div class="stat">
+          <div class="top"><div class="ico dn">↘</div><div class="nm">В сумах</div></div>
+          <div class="val a">${fmt(tS)}</div>
+          <div class="meta">эквивалент UZS</div>
         </div>
       </div>
       ${badge}
@@ -283,8 +286,8 @@ function renderSummary(C){
       <div style="display:flex;align-items:center;gap:12px">
         <div class="lico" style="color:${r.color}">▰</div>
         <div class="lmid"><div class="lname">${r.c}</div>
-          <div class="lsub">${r.d?"$"+fmt(r.d):"—"} · ${(r.s/tS*100).toFixed(1)}%</div></div>
-        <div class="lval a">${fmt(r.s)} <span class="u">сум</span></div>
+          <div class="lsub">${(r.s/tS*100).toFixed(1)}% расходов</div></div>
+        <div class="lval g">${r.d?"$"+fmt(r.d):"—"}<div class="lval-sub">${fmt(r.s)} сум</div></div>
       </div>
       <div class="minibar"><i style="width:${r.s/mx*100}%"></i></div>
     </div>`; });
